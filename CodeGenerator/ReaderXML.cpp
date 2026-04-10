@@ -1,11 +1,7 @@
 #include "ReaderXML.h"
-#include <QDebug> 
 
 ReaderXML::ReaderXML(QString filename) {
-	QFile* file = new QFile(filename);
-	if (!file->open(QIODevice::ReadOnly | QIODevice::Text)) {
-		qDebug() << "Failed open file";
-	}
+	file = new QFile(filename);
 	
 	reader.setDevice(file);
 }
@@ -15,6 +11,9 @@ ReaderXML::~ReaderXML() {
 }
 
 void ReaderXML::parse() {
+	if (!file->open(QIODevice::ReadOnly | QIODevice::Text)) {
+		debug("Failed open file");
+	}
 	while(!reader.isEndDocument()) {
 		reader.readNext();
 		if (reader.isStartElement()) {
@@ -52,6 +51,7 @@ void ReaderXML::parse() {
 			}
 		}
 	}
+	file->close();
 }
 
 void ReaderXML::parseLine(Line& line) {
@@ -64,11 +64,11 @@ void ReaderXML::parseLine(Line& line) {
 				QString value = reader.readElementText();
 				if (pName == "Src") {
 					QStringList list = value.split("#");
-					line.inSID = list[0].toInt();
+					line.outSID = list[0].toInt();
 				}
 				else if (pName == "Dst") {
 					QStringList list = value.split("#");
-					line.outSID.append(list[0].toInt());
+					line.inSID.append(list[0].toInt());
 				}
 				else if (pName == "Branch") {
 					reader.readNext();
@@ -77,7 +77,7 @@ void ReaderXML::parseLine(Line& line) {
 						QString value = reader.readElementText();
 						if (pName == "Dst") {
 							QStringList list = value.split("#");
-							line.outSID.append(list[0].toInt());
+							line.inSID.append(list[0].toInt());
 						}
 					}
 				}
@@ -200,7 +200,7 @@ void ReaderXML::parseDelayBlock() {
 			QString value = reader.readElementText();
 
 			if (name == "SampleTime") {
-				block.ts = value.toDouble();
+				block.delay = value.toDouble();
 			}
 		}
 	}

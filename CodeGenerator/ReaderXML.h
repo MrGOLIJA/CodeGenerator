@@ -2,6 +2,13 @@
 #include <QXmlStreamReader>
 #include <QFile>
 #include <QHash>
+#include <QDebug>
+
+#ifdef DEBUG
+#define debug(str) qDebug() << str
+#else
+#define debug(str)
+#endif
 
 enum class Type {
 	Inport = 0,
@@ -22,8 +29,8 @@ struct Port {
 };
 
 struct Line {
-	int inSID;
-	QList<int> outSID;
+	int outSID;
+	QList<int> inSID;
 };
 
 struct InportBlock : Block {
@@ -45,7 +52,7 @@ struct GainBlock : Block {
 };
 
 struct DelayBlock : Block{
-	int ts;
+	int delay;
 };
 
 class ReaderXML
@@ -54,7 +61,17 @@ public:
 	ReaderXML(QString filename);
 	~ReaderXML();
 	void parse();
+
+	const QList<InportBlock>& getInBlocks() const { return inBlocks; }
+	const QList<SumBlock>& getSumBlocks() const { return sumBlocks; }
+	const QList<GainBlock>& getGainBlocks() const { return gainBlocks; }
+	const QList<DelayBlock>& getDelayBlocks() const { return delayBlocks; }
+	const QList<Block>& getOutputBlocks() const { return outputBlocks; }
+	const QList<Line>& getLines() const { return lines; }
+
 private:
+	QFile* file = nullptr;
+
 	QList<InportBlock> inBlocks;
 	QList<SumBlock> sumBlocks;
 	QList<GainBlock> gainBlocks;
