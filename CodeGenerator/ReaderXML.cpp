@@ -63,10 +63,12 @@ void ReaderXML::parseLine(Line& line) {
 				QString pName = reader.attributes().value("Name").toString();
 				QString value = reader.readElementText();
 				if (pName == "Src") {
-					line.inSID = value.toInt();
+					QStringList list = value.split("#");
+					line.inSID = list[0].toInt();
 				}
 				else if (pName == "Dst") {
-					line.outSID.append(value.toInt());
+					QStringList list = value.split("#");
+					line.outSID.append(list[0].toInt());
 				}
 				else if (pName == "Branch") {
 					reader.readNext();
@@ -74,7 +76,8 @@ void ReaderXML::parseLine(Line& line) {
 						QString pName = reader.attributes().value("Name").toString();
 						QString value = reader.readElementText();
 						if (pName == "Dst") {
-							line.outSID.append(value.toInt());
+							QStringList list = value.split("#");
+							line.outSID.append(list[0].toInt());
 						}
 					}
 				}
