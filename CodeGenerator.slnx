@@ -2,5 +2,5 @@
   <Configurations>
     <Platform Name="x64" />
   </Configurations>
-  <Project Path="CodeGenerator/CodeGenerator.vcxproj" Id="aadcf157-a159-4913-9e4c-f98350754139" />
+  <Project Path="CodeGenerator/CodeGenerator.vcxproj" />
 </Solution>
