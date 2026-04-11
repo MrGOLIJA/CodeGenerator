@@ -361,3 +361,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+/CodeGenerator/CodeGenerator.vcxproj
+/CodeGenerator/code_generator.c
+/CodeGenerator.slnx
