@@ -12,7 +12,7 @@ ReaderXML::~ReaderXML() {
 
 void ReaderXML::parse() {
 	if (!file->open(QIODevice::ReadOnly | QIODevice::Text)) {
-		debug("Failed open file");
+		qDebug() << "Failed open file";
 	}
 	while(!reader.isEndDocument()) {
 		reader.readNext();
@@ -65,10 +65,11 @@ void ReaderXML::parseLine(Line& line) {
 				if (pName == "Src") {
 					QStringList list = value.split("#");
 					line.outSID = list[0].toInt();
+					line.nameOut = findName(line.outSID);
 				}
 				else if (pName == "Dst") {
 					QStringList list = value.split("#");
-					line.inSID.append(list[0].toInt());
+					line.inSID[list[0].toInt()] = findName(list[0].toInt());
 				}
 				else if (pName == "Branch") {
 					reader.readNext();
@@ -77,7 +78,7 @@ void ReaderXML::parseLine(Line& line) {
 						QString value = reader.readElementText();
 						if (pName == "Dst") {
 							QStringList list = value.split("#");
-							line.inSID.append(list[0].toInt());
+							line.inSID[list[0].toInt()] = findName(list[0].toInt());
 						}
 					}
 				}
@@ -88,10 +89,36 @@ void ReaderXML::parseLine(Line& line) {
 	lines.append(line);
 }
 
+const QString ReaderXML::findName(int SID) const {
+	for (const auto& n : inBlocks)
+	{
+		if (n.SID == SID) return n.name+"inPort";
+	}
+
+	for (const auto& n : sumBlocks)
+	{
+		if (n.SID == SID) return n.name+"Sum";
+	}
+
+	for (const auto& n : gainBlocks)
+	{
+		if (n.SID == SID) return n.name+"Gain";
+	}
+
+	for (const auto& n : delayBlocks)
+	{
+		if (n.SID == SID) return n.name+"Delay";
+	}
+	for (const auto& n : outputBlocks) 
+	{
+		if (n.SID == SID) return n.name+"Output";
+	}
+}
+
 void ReaderXML::parseBlockInport(){
 	InportBlock block;
 	block.type = Type::Inport;
-	block.name = reader.attributes().value("Name").toString();
+	block.name = reader.attributes().value("Name").toString().replace(' ', '_');;
 	block.SID = reader.attributes().value("SID").toString().toInt();
 
 	reader.readNext();
@@ -112,7 +139,7 @@ void ReaderXML::parsePort(InportBlock& inblock) {
 	while (!(reader.isEndElement() && reader.name() == "Port")) {
 		reader.readNext();
 		if (reader.isStartElement() && reader.name() == "P") {
-			QString pName = reader.attributes().value("Name").toString();
+			QString pName = reader.attributes().value("Name").toString().replace(' ', '_');;
 			QString value = reader.readElementText();
 
 			if (pName == "PortNumber") {
@@ -128,7 +155,7 @@ void ReaderXML::parsePort(InportBlock& inblock) {
 void ReaderXML::parseBlockSum() {
 	SumBlock block;
 	block.type = Type::Sum;
-	block.name = reader.attributes().value("Name").toString();
+	block.name = reader.attributes().value("Name").toString().replace(' ', '_');;
 	block.SID = reader.attributes().value("SID").toString().toInt();
 
 	while (!(reader.isEndElement() && reader.name() == "Block")) {
@@ -164,7 +191,7 @@ void ReaderXML::parseBlockSum() {
 void ReaderXML::parseGainBlock() {
 	GainBlock block;
 	block.type = Type::Gain;
-	block.name = reader.attributes().value("Name").toString();
+	block.name = reader.attributes().value("Name").toString().replace(' ', '_');
 	block.SID = reader.attributes().value("SID").toString().toInt();
 
 	while (!(reader.isEndElement() && reader.name() == "Block")) {
@@ -189,14 +216,14 @@ void ReaderXML::parseGainBlock() {
 void ReaderXML::parseDelayBlock() {
 	DelayBlock block;
 	block.type = Type::Gain;
-	block.name = reader.attributes().value("Name").toString();
+	block.name = reader.attributes().value("Name").toString().replace(' ', '_');
 	block.SID = reader.attributes().value("SID").toString().toInt();
 
 	while (!(reader.isEndElement() && reader.name() == "Block")) {
 		reader.readNext();
 		if (reader.isStartElement() && reader.name() == "P") {
 			auto attr = reader.attributes();
-			QString name = attr.value("Name").toString();
+			QString name = attr.value("Name").toString().replace(' ','_');
 			QString value = reader.readElementText();
 
 			if (name == "SampleTime") {
@@ -205,4 +232,12 @@ void ReaderXML::parseDelayBlock() {
 		}
 	}
 	delayBlocks.append(block);
+}
+
+const QHash<QPair<int,QString>, QHash<int,QString>>& ReaderXML::getIO_SID() const{
+	QHash<QPair<int, QString>, QHash<int, QString>> res;
+	for (const auto& l : lines) {
+		res[{l.outSID,l.nameOut}] = l.inSID;
+	}
+	return res;
 }

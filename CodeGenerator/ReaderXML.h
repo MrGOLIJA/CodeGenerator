@@ -4,12 +4,6 @@
 #include <QHash>
 #include <QDebug>
 
-#ifdef DEBUG
-#define debug(str) qDebug() << str
-#else
-#define debug(str)
-#endif
-
 enum class Type {
 	Inport = 0,
 	Sum = 1,
@@ -30,7 +24,8 @@ struct Port {
 
 struct Line {
 	int outSID;
-	QList<int> inSID;
+	QString nameOut;
+	QHash<int,QString> inSID;
 };
 
 struct InportBlock : Block {
@@ -44,7 +39,7 @@ struct SumBlock : Block {
 };
 
 struct GainBlock : Block {
-	union gain
+	union
 	{
 		double d;
 		int i = 0;
@@ -68,6 +63,7 @@ public:
 	const QList<DelayBlock>& getDelayBlocks() const { return delayBlocks; }
 	const QList<Block>& getOutputBlocks() const { return outputBlocks; }
 	const QList<Line>& getLines() const { return lines; }
+	const QHash<QPair<int, QString>, QHash<int, QString>>& getIO_SID() const;
 
 private:
 	QFile* file = nullptr;
@@ -79,8 +75,14 @@ private:
 	QList<Block> outputBlocks;
 	QList<Line> lines;
 
+	QList<Block> blocks;
+
+	QHash<int, QList<int>> SIDin_SIDout;
+ 
 	QXmlStreamReader reader;
 	QHash<QString, QString> hash;
+
+	const QString findName(int SID) const;
 
 	void parseLine(Line& line);
 
