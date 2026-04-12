@@ -2,6 +2,10 @@
 #include "ReaderXML.h"
 #include <QVariant>
 
+constexpr const char* nameStruct = "model";
+constexpr const char* exit_ports = "ext_ports";
+constexpr const char* nameExitStruct = "ExitPorts";
+
 class Generator
 {
 public:
@@ -13,10 +17,10 @@ private:
 	bool writeStruct();
 	bool writeHeader();
 	bool writeStep();
+	bool writeExitPorts();
 
 	QFile* file;
 	ReaderXML* reader;
-	QHash<QPair<int, QString>, QHash<int, QString>> ioSID;
 	QList<Block> blocks;
 };
 
