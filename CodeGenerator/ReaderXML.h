@@ -8,10 +8,12 @@ enum class Type {
 	Inport = 0,
 	Sum = 1,
 	Gain = 2,
-	Output = 3
+	Output = 3,
+	Delay = 4
 };
 
 struct Block {
+	virtual ~Block() {};
 	Type type;
 	QString name;
 	int SID;
@@ -24,21 +26,23 @@ struct Port {
 
 struct Line {
 	int outSID;
-	QString nameOut;
-	QHash<int,QString> inSID;
+	QList<QPair<int,int>> inSIDs;
 };
 
 struct InportBlock : Block {
+	~InportBlock() override {}
 	Port port;
 };
 
 struct SumBlock : Block {
+	~SumBlock() override {}
 	QList<int> ports;
 	QHash<int, char> inputs = { {2, '+'}, {1, '+'} };
 	Port port;
 };
 
 struct GainBlock : Block {
+	~GainBlock() override {}
 	union
 	{
 		double d;
@@ -47,6 +51,7 @@ struct GainBlock : Block {
 };
 
 struct DelayBlock : Block{
+	~DelayBlock() override {}
 	int delay;
 };
 
@@ -57,25 +62,18 @@ public:
 	~ReaderXML();
 	void parse();
 
-	const QList<InportBlock>& getInBlocks() const { return inBlocks; }
-	const QList<SumBlock>& getSumBlocks() const { return sumBlocks; }
-	const QList<GainBlock>& getGainBlocks() const { return gainBlocks; }
-	const QList<DelayBlock>& getDelayBlocks() const { return delayBlocks; }
-	const QList<Block>& getOutputBlocks() const { return outputBlocks; }
-	const QList<Line>& getLines() const { return lines; }
-	const QHash<QPair<int, QString>, QHash<int, QString>>& getIO_SID() const;
+	const QList<Line> getLines() const { return lines; }
+	const QList<Block*> getBlocks() const { return blocks; }
+	const QList<QPair<int, QList<QPair<int, int>>>> getIO_SID() const;
+
+	Block* findBlock(int SID) const;
 
 private:
 	QFile* file = nullptr;
 
-	QList<InportBlock> inBlocks;
-	QList<SumBlock> sumBlocks;
-	QList<GainBlock> gainBlocks;
-	QList<DelayBlock> delayBlocks;
-	QList<Block> outputBlocks;
 	QList<Line> lines;
 
-	QList<Block> blocks;
+	QList<Block*> blocks;
 
 	QHash<int, QList<int>> SIDin_SIDout;
  
